@@ -14,6 +14,12 @@ from mjlab.envs.mdp.actions.actions import (
 from mjlab.envs.mdp.actions.actions import (
   RelativeJointPositionActionCfg as RelativeJointPositionActionCfg,
 )
+from mjlab.envs.mdp.actions.actions import (
+  ResidualRefJointPositionAction as ResidualRefJointPositionAction,
+)
+from mjlab.envs.mdp.actions.actions import (
+  ResidualRefJointPositionActionCfg as ResidualRefJointPositionActionCfg,
+)
 from mjlab.envs.mdp.actions.actions import SiteEffortAction as SiteEffortAction
 from mjlab.envs.mdp.actions.actions import SiteEffortActionCfg as SiteEffortActionCfg
 from mjlab.envs.mdp.actions.actions import TendonEffortAction as TendonEffortAction

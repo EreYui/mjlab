@@ -285,6 +285,64 @@ class JointEffortAction(BaseAction):
 
 
 ##
+# Residual reference joint position action.
+##
+
+
+@dataclass(kw_only=True)
+class ResidualRefJointPositionActionCfg(BaseActionCfg):
+  """Configuration for residual reference joint position control.
+
+  target = motion_reference_joint_pos + action * scale
+
+  The policy outputs a residual that is added to the reference joint positions
+  from the motion command.
+  """
+
+  command_name: str = "motion"
+  """Name of the motion command term to get reference joint positions from."""
+
+  preserve_order: bool = True
+
+  def __post_init__(self):
+    self.transmission_type = TransmissionType.JOINT
+
+  def build(self, env: ManagerBasedRlEnv) -> ResidualRefJointPositionAction:
+    return ResidualRefJointPositionAction(self, env)
+
+
+class ResidualRefJointPositionAction(BaseAction):
+  """Apply reference joint targets plus policy residuals."""
+
+  cfg: ResidualRefJointPositionActionCfg
+
+  def __init__(
+    self, cfg: ResidualRefJointPositionActionCfg, env: ManagerBasedRlEnv
+  ):
+    super().__init__(cfg=cfg, env=env)
+    self._command_name = cfg.command_name
+
+  def process_actions(self, actions: torch.Tensor):
+    self._raw_actions[:] = actions
+    self._processed_actions = self._raw_actions * self._scale
+    if self.cfg.clip is not None:
+      self._processed_actions = torch.clamp(
+        self._processed_actions,
+        min=self._clip[:, :, 0],
+        max=self._clip[:, :, 1],
+      )
+
+  def apply_actions(self) -> None:
+    from mjlab.tasks.tracking.mdp.commands import MotionCommand
+
+    command: MotionCommand = self._env.command_manager.get_term(
+      self._command_name
+    )
+    target = command.joint_pos + self._processed_actions
+    self._entity.set_joint_position_target(target, joint_ids=self._target_ids)
+
+
+##
 # Tendon actions.
 ##
 
