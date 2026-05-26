@@ -13,9 +13,7 @@ from mjlab.utils.spec_config import CollisionCfg
 # MJCF and assets.
 ##
 
-T800_XML: Path = (
-  MJLAB_SRC_PATH / "asset_zoo" / "robots" / "t800" / "xmls" / "t800.xml"
-)
+T800_XML: Path = MJLAB_SRC_PATH / "asset_zoo" / "robots" / "t800" / "xmls" / "t800.xml"
 assert T800_XML.exists()
 
 

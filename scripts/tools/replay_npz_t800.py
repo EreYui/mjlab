@@ -42,14 +42,18 @@ def main(
   print(f"Loaded {total_frames} frames from {input}")
   print(f"  joint_pos: {joint_pos_all.shape}")
   print(f"  body_pos_w: {body_pos_w_all.shape}")
-  print(f"  Base Z range: [{body_pos_w_all[:, 0, 2].min():.3f}, {body_pos_w_all[:, 0, 2].max():.3f}]")
+  print(
+    f"  Base Z range: [{body_pos_w_all[:, 0, 2].min():.3f}, {body_pos_w_all[:, 0, 2].max():.3f}]"
+  )
 
   # Load T800 model directly.
   model = mujoco.MjModel.from_xml_path(str(T800_XML))
   data_mj = mujoco.MjData(model)
 
   # Build qpos address mapping.
-  free_jnt_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "floating_base_joint")
+  free_jnt_id = mujoco.mj_name2id(
+    model, mujoco.mjtObj.mjOBJ_JOINT, "floating_base_joint"
+  )
   free_qpos_adr = model.jnt_qposadr[free_jnt_id]
 
   joint_qpos_adrs = []
@@ -75,8 +79,8 @@ def main(
       jpos = joint_pos_all[frame_idx]  # (25,)
 
       # Set free joint qpos.
-      data_mj.qpos[free_qpos_adr:free_qpos_adr + 3] = base_pos
-      data_mj.qpos[free_qpos_adr + 3:free_qpos_adr + 7] = base_quat
+      data_mj.qpos[free_qpos_adr : free_qpos_adr + 3] = base_pos
+      data_mj.qpos[free_qpos_adr + 3 : free_qpos_adr + 7] = base_quat
       # Set revolute joint qpos.
       data_mj.qpos[joint_qpos_adrs] = jpos
 

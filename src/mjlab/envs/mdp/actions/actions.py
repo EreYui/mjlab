@@ -316,9 +316,7 @@ class ResidualRefJointPositionAction(BaseAction):
 
   cfg: ResidualRefJointPositionActionCfg
 
-  def __init__(
-    self, cfg: ResidualRefJointPositionActionCfg, env: ManagerBasedRlEnv
-  ):
+  def __init__(self, cfg: ResidualRefJointPositionActionCfg, env: ManagerBasedRlEnv):
     super().__init__(cfg=cfg, env=env)
     self._command_name = cfg.command_name
 
@@ -335,9 +333,7 @@ class ResidualRefJointPositionAction(BaseAction):
   def apply_actions(self) -> None:
     from mjlab.tasks.tracking.mdp.commands import MotionCommand
 
-    command: MotionCommand = self._env.command_manager.get_term(
-      self._command_name
-    )
+    command: MotionCommand = self._env.command_manager.get_term(self._command_name)
     target = command.joint_pos + self._processed_actions
     self._entity.set_joint_position_target(target, joint_ids=self._target_ids)
 

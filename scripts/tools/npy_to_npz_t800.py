@@ -40,6 +40,7 @@ from mjlab.utils.lab_api.math import (
   quat_slerp,
 )
 
+
 class MotionLoader:
   def __init__(
     self,
@@ -121,18 +122,22 @@ class MotionLoader:
     self.base_quat = torch.cat(pieces_quat, dim=0)
     self.dof_pos = torch.cat(pieces_dof, dim=0)
     self.output_frames = self.base_pos.shape[0]
-    print(f"Extended motion to {self.output_frames} frames ({self.output_frames / self.output_fps:.1f}s)")
+    print(
+      f"Extended motion to {self.output_frames} frames ({self.output_frames / self.output_fps:.1f}s)"
+    )
 
   def _make_bridge(self) -> dict[str, torch.Tensor]:
-    blend = torch.linspace(
-      0, 1, self.bridge_frames + 2, device=self.device
-    )[1:-1]
+    blend = torch.linspace(0, 1, self.bridge_frames + 2, device=self.device)[1:-1]
     last_pos, first_pos = self.base_pos[-1], self.base_pos[0]
     last_quat, first_quat = self.base_quat[-1], self.base_quat[0]
     last_dof, first_dof = self.dof_pos[-1], self.dof_pos[0]
 
-    bridge_pos = last_pos.unsqueeze(0) * (1 - blend.unsqueeze(1)) + first_pos.unsqueeze(0) * blend.unsqueeze(1)
-    bridge_dof = last_dof.unsqueeze(0) * (1 - blend.unsqueeze(1)) + first_dof.unsqueeze(0) * blend.unsqueeze(1)
+    bridge_pos = last_pos.unsqueeze(0) * (1 - blend.unsqueeze(1)) + first_pos.unsqueeze(
+      0
+    ) * blend.unsqueeze(1)
+    bridge_dof = last_dof.unsqueeze(0) * (1 - blend.unsqueeze(1)) + first_dof.unsqueeze(
+      0
+    ) * blend.unsqueeze(1)
     bridge_quat = self._slerp_batch(
       last_quat.unsqueeze(0).expand(self.bridge_frames, -1),
       first_quat.unsqueeze(0).expand(self.bridge_frames, -1),
@@ -141,12 +146,8 @@ class MotionLoader:
     return {"base_pos": bridge_pos, "base_quat": bridge_quat, "dof_pos": bridge_dof}
 
   def _compute_velocities(self):
-    self.base_lin_vel = torch.gradient(
-      self.base_pos, spacing=self.output_dt, dim=0
-    )[0]
-    self.dof_vel = torch.gradient(
-      self.dof_pos, spacing=self.output_dt, dim=0
-    )[0]
+    self.base_lin_vel = torch.gradient(self.base_pos, spacing=self.output_dt, dim=0)[0]
+    self.dof_vel = torch.gradient(self.dof_pos, spacing=self.output_dt, dim=0)[0]
     self.base_ang_vel = self._so3_derivative(self.base_quat, self.output_dt)
 
   def _so3_derivative(self, quats: torch.Tensor, dt: float) -> torch.Tensor:
@@ -158,7 +159,9 @@ class MotionLoader:
   def _lerp(self, a: torch.Tensor, b: torch.Tensor, t: torch.Tensor) -> torch.Tensor:
     return a * (1 - t) + b * t
 
-  def _slerp_batch(self, a: torch.Tensor, b: torch.Tensor, t: torch.Tensor) -> torch.Tensor:
+  def _slerp_batch(
+    self, a: torch.Tensor, b: torch.Tensor, t: torch.Tensor
+  ) -> torch.Tensor:
     result = torch.zeros_like(a)
     for i in range(a.shape[0]):
       result[i] = quat_slerp(a[i], b[i], float(t[i]))
@@ -170,12 +173,12 @@ class MotionLoader:
 
   def get_next_state(self):
     state = (
-      self.base_pos[self._idx:self._idx + 1],
-      self.base_quat[self._idx:self._idx + 1],
-      self.base_lin_vel[self._idx:self._idx + 1],
-      self.base_ang_vel[self._idx:self._idx + 1],
-      self.dof_pos[self._idx:self._idx + 1],
-      self.dof_vel[self._idx:self._idx + 1],
+      self.base_pos[self._idx : self._idx + 1],
+      self.base_quat[self._idx : self._idx + 1],
+      self.base_lin_vel[self._idx : self._idx + 1],
+      self.base_ang_vel[self._idx : self._idx + 1],
+      self.dof_pos[self._idx : self._idx + 1],
+      self.dof_vel[self._idx : self._idx + 1],
     )
     self._idx += 1
     done = self._idx >= self.output_frames
@@ -283,7 +286,9 @@ def main(
   print(f"  Frames: {log['joint_pos'].shape[0]}")
   print(f"  joint_pos: {log['joint_pos'].shape}")
   print(f"  body_pos_w: {log['body_pos_w'].shape}")
-  print(f"  Base Z range: [{log['body_pos_w'][:, 0, 2].min():.3f}, {log['body_pos_w'][:, 0, 2].max():.3f}]")
+  print(
+    f"  Base Z range: [{log['body_pos_w'][:, 0, 2].min():.3f}, {log['body_pos_w'][:, 0, 2].max():.3f}]"
+  )
 
 
 if __name__ == "__main__":

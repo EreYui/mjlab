@@ -26,9 +26,7 @@ def t800_flat_tracking_env_cfg(
   self_collision_cfg = ContactSensorCfg(
     name="self_collision",
     primary=ContactMatch(mode="subtree", pattern="LINK_BASE", entity="robot"),
-    secondary=ContactMatch(
-      mode="subtree", pattern="LINK_BASE", entity="robot"
-    ),
+    secondary=ContactMatch(mode="subtree", pattern="LINK_BASE", entity="robot"),
     fields=("found", "force"),
     reduce="none",
     num_slots=1,
